@@ -45,7 +45,7 @@ function SquadScreen({ navigation }: MainTabScreenProps<'Squad'>) {
           ]}
         >
           <Text style={[typography.button, { color: '#0B1220' }]}>
-            {count}
+            {count === 1 ? '1 card' : `${count} cards`}
           </Text>
         </View>
       </View>
@@ -148,6 +148,7 @@ function ProfileScreen({}: MainTabScreenProps<'Profile'>) {
 
 export function MainTabs() {
   const { palette, typography } = useTheme();
+  const favouriteCount = useAppSelector(selectFavouriteCount);
 
   return (
     <Tab.Navigator
@@ -179,6 +180,11 @@ export function MainTabs() {
         component={SquadScreen}
         options={{
           tabBarIcon: ({ color, size }) => <Icon name="users" size={size} color={color} />,
+          tabBarBadge: favouriteCount > 0 ? favouriteCount : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: palette.accent,
+            color: '#0B1220',
+          },
         }}
       />
       <Tab.Screen
