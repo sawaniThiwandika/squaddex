@@ -87,6 +87,7 @@ export function TeamCard({
         <View style={styles.teamInfo}>
           <Text
             numberOfLines={1}
+            ellipsizeMode="tail"
             style={[typography.subtitle, { color: '#FFFFFF' }]}
           >
             {team.name}
@@ -94,6 +95,7 @@ export function TeamCard({
           {team.stadium ? (
             <Text
               numberOfLines={1}
+              ellipsizeMode="tail"
               style={[typography.caption, { color: 'rgba(255,255,255,0.72)' }]}
             >
               {team.stadium}

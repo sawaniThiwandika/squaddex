@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { selectUser } from '@/features/auth/authSlice';
@@ -39,6 +40,12 @@ const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   const { palette, typography, spacing, radius } = useTheme();
+  const { width: windowWidth } = useWindowDimensions();
+  const gridColumns = windowWidth >= 600 ? 3 : 2;
+  const gridGap = spacing.sm;
+  const availableWidth = windowWidth - spacing.lg * 2;
+  const cardWidth =
+    (availableWidth - gridGap * (gridColumns - 1)) / gridColumns;
   const { isOffline } = useNetworkStatus();
   const previousOffline = useRef(isOffline);
   const dispatch = useAppDispatch();
@@ -225,7 +232,7 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
             />
           }
           keyExtractor={(team) => team.id}
-          numColumns={2}
+          numColumns={gridColumns}
           columnWrapperStyle={styles.cardRow}
           ListHeaderComponent={
             <View style={styles.sectionHeader}>
@@ -242,7 +249,7 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
             { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
           ]}
           renderItem={({ item, index }: { item: Team; index: number }) => (
-            <View style={styles.cardCell}>
+            <View style={[styles.cardCell, { width: cardWidth }]}>
               <TeamCard
                 team={item}
                 cardNumber={index + 1}
@@ -633,10 +640,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardRow: {
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
+    gap: 8,
   },
   cardCell: {
-    width: '48%',
     marginBottom: 12,
   },
 });
