@@ -194,13 +194,46 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   );
 }
 
-function TeamDetailsScreen({}: HomeStackScreenProps<'TeamDetails'>) {
-  const { palette, typography } = useTheme();
+function TeamDetailsScreen({
+  route,
+  navigation,
+}: HomeStackScreenProps<'TeamDetails'>) {
+  const { palette, typography, radius } = useTheme();
+  const { teamId } = route.params;
 
   return (
     <Screen>
-      <View style={styles.placeholder}>
-        <Text style={[typography.title, { color: palette.text }]}>Team Details</Text>
+      <View
+        style={[
+          styles.detailsBanner,
+          { backgroundColor: palette.surface },
+        ]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          onPress={() => navigation.goBack()}
+          style={({ pressed }) => [
+            styles.backButton,
+            {
+              backgroundColor: palette.surface,
+              borderRadius: radius.pill,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+        >
+          <Icon name="arrow-left" size={24} color={palette.text} />
+        </Pressable>
+
+        <Text
+          style={[
+            typography.title,
+            styles.teamId,
+            { color: palette.text },
+          ]}
+        >
+          Team ID: {teamId}
+        </Text>
       </View>
     </Screen>
   );
@@ -220,6 +253,23 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  detailsBanner: {
+    height: 220,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backButton: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  teamId: {
+    textAlign: 'center',
   },
   header: {
     flexDirection: 'row',
