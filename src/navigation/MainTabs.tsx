@@ -1,8 +1,9 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Image } from 'expo-image';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { useAppSelector } from '@/app/hooks';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { logout, selectFullName, selectUser } from '@/features/auth/authSlice';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import {
   selectFavouriteCount,
@@ -142,12 +143,96 @@ function SquadScreen({ navigation }: MainTabScreenProps<'Squad'>) {
 }
 
 function ProfileScreen({}: MainTabScreenProps<'Profile'>) {
-  const { palette, typography } = useTheme();
+  const { palette, typography, spacing, radius } = useTheme();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(selectUser);
+  const fullName = useAppSelector(selectFullName);
 
   return (
     <Screen>
-      <View style={styles.placeholder}>
-        <Text style={[typography.title, { color: palette.text }]}>Profile</Text>
+      <View
+        style={[
+          styles.profileHeader,
+          { paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
+        ]}
+      >
+        <View
+          style={[
+            styles.profileAvatarRing,
+            {
+              borderRadius: radius.pill,
+              borderColor: palette.accent,
+              backgroundColor: palette.surface,
+            },
+          ]}
+        >
+          {user?.image ? (
+            <Image
+              source={{ uri: user.image }}
+              style={styles.profileAvatar}
+              contentFit="cover"
+              cachePolicy="disk"
+              placeholder={palette.border}
+            />
+          ) : (
+            <Icon name="user" size={40} color={palette.muted} />
+          )}
+        </View>
+
+        <Text style={[typography.display, styles.profileName, { color: palette.text }]}>
+          {fullName}
+        </Text>
+        {user?.email ? (
+          <Text style={[typography.body, { color: palette.muted }]}>
+            {user.email}
+          </Text>
+        ) : null}
+      </View>
+
+      <View style={[styles.profileRows, { paddingHorizontal: spacing.lg }]}>
+        <View
+          style={[
+            styles.profileRow,
+            {
+              borderRadius: radius.lg,
+              backgroundColor: palette.surface,
+              borderColor: palette.border,
+            },
+          ]}
+        >
+          <View style={styles.profileRowLabel}>
+            <Icon name="moon" size={20} color={palette.text} />
+            <Text style={[typography.body, { color: palette.text }]}>Dark mode</Text>
+          </View>
+          <Switch
+            value
+            disabled
+            trackColor={{ false: palette.border, true: palette.accent }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sign out"
+          onPress={() => {
+            void dispatch(logout());
+          }}
+          style={({ pressed }) => [
+            styles.profileRow,
+            {
+              borderRadius: radius.lg,
+              backgroundColor: 'transparent',
+              borderColor: palette.error,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+        >
+          <View style={styles.profileRowLabel}>
+            <Icon name="log-out" size={20} color={palette.error} />
+            <Text style={[typography.body, { color: palette.error }]}>Sign out</Text>
+          </View>
+        </Pressable>
       </View>
     </Screen>
   );
@@ -248,5 +333,41 @@ const styles = StyleSheet.create({
     marginTop: 24,
     borderWidth: 1,
     borderStyle: 'dashed',
+  },
+  profileHeader: {
+    alignItems: 'center',
+  },
+  profileAvatarRing: {
+    width: 108,
+    height: 108,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileAvatar: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+  },
+  profileName: {
+    marginTop: 12,
+    textAlign: 'center',
+  },
+  profileRows: {
+    gap: 12,
+    marginTop: 24,
+  },
+  profileRow: {
+    minHeight: 56,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+  },
+  profileRowLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
 });
