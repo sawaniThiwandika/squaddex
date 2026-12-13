@@ -5,9 +5,14 @@ import { Controller, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppDispatch } from '@/app/hooks';
-import { useLoginMutation } from '@/features/auth/authApi';
+import { useLoginMutation, useRegisterMutation } from '@/features/auth/authApi';
 import { setUser } from '@/features/auth/authSlice';
-import { loginSchema, type LoginFormValues } from '@/features/auth/schemas';
+import {
+  loginSchema,
+  registerSchema,
+  type LoginFormValues,
+  type RegisterFormValues,
+} from '@/features/auth/schemas';
 import { saveToken } from '@/features/auth/secureToken';
 import { Button } from '@/shared/components/Button';
 import { Icon } from '@/shared/components/Icon';
@@ -145,13 +150,195 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   );
 }
 
-function RegisterScreen({}: AuthStackScreenProps<'Register'>) {
+function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>) {
   const { palette, typography, spacing } = useTheme();
+  const [register, { isLoading }] = useRegisterMutation();
+  const [formError, setFormError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const { control, handleSubmit } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      fullName: '',
+      username: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+    },
+  });
+
+  const onSubmit = async (values: RegisterFormValues) => {
+    setFormError('');
+    setSuccessMessage('');
+
+    const nameParts = values.fullName.trim().split(/\s+/);
+    const firstName = nameParts[0] ?? '';
+    const lastName = nameParts.slice(1).join(' ');
+
+    try {
+      await register({
+        firstName,
+        lastName,
+        username: values.username,
+        email: values.email,
+        password: values.password,
+      }).unwrap();
+
+      // DummyJSON only simulates user creation; the new account cannot sign in.
+      setSuccessMessage('Account created. Please sign in.');
+      navigation.navigate('Login');
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'status' in error) {
+        setFormError(
+          error.status === 'FETCH_ERROR'
+            ? 'No internet connection'
+            : 'Could not create account',
+        );
+      } else {
+        setFormError('Could not create account');
+      }
+    }
+  };
 
   return (
     <Screen>
-      <View style={[styles.placeholder, { padding: spacing.lg }]}>
-        <Text style={[typography.title, { color: palette.text }]}>Register</Text>
+      <View style={[styles.registerContainer, { paddingHorizontal: spacing.lg }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
+          <Icon name="arrow-left" size={24} color={palette.text} />
+        </Pressable>
+
+        <View style={styles.registerHeader}>
+          <Text style={[typography.title, { color: palette.text }]}>Join the squad</Text>
+          <Text style={[typography.body, { color: palette.muted }]}>
+            Start your collection today!
+          </Text>
+        </View>
+
+        <View style={styles.form}>
+          <Controller
+            control={control}
+            name="fullName"
+            render={({ field, fieldState }) => (
+              <TextField
+                ref={field.ref}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Full name"
+                leftIcon="user"
+                returnKeyType="next"
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="username"
+            render={({ field, fieldState }) => (
+              <TextField
+                ref={field.ref}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Username"
+                leftIcon="at-sign"
+                autoCapitalize="none"
+                returnKeyType="next"
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="email"
+            render={({ field, fieldState }) => (
+              <TextField
+                ref={field.ref}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Email"
+                leftIcon="mail"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                returnKeyType="next"
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="password"
+            render={({ field, fieldState }) => (
+              <TextField
+                ref={field.ref}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Password"
+                leftIcon="lock"
+                secureTextEntry
+                autoCapitalize="none"
+                returnKeyType="next"
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="confirmPassword"
+            render={({ field, fieldState }) => (
+              <TextField
+                ref={field.ref}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                placeholder="Confirm password"
+                leftIcon="lock"
+                secureTextEntry
+                autoCapitalize="none"
+                returnKeyType="done"
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <View style={styles.formError}>
+            {formError ? (
+              <View style={styles.errorRow}>
+                <Icon name="alert-circle" size={16} color={palette.error} />
+                <Text style={[typography.caption, { color: palette.error }]}>
+                  {formError}
+                </Text>
+              </View>
+            ) : null}
+            {successMessage ? (
+              <Text style={[typography.caption, { color: palette.accent }]}>
+                {successMessage}
+              </Text>
+            ) : null}
+          </View>
+
+          <Button
+            label="Create account"
+            onPress={handleSubmit(onSubmit)}
+            loading={isLoading}
+          />
+        </View>
+
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => navigation.navigate('Login')}
+          style={styles.createAccount}
+        >
+          <Text style={[typography.button, styles.link, { color: palette.text }]}>
+            Back to login
+          </Text>
+        </Pressable>
       </View>
     </Screen>
   );
@@ -167,11 +354,6 @@ export function AuthStack() {
 }
 
 const styles = StyleSheet.create({
-  placeholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   loginContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -202,5 +384,19 @@ const styles = StyleSheet.create({
   },
   link: {
     textDecorationLine: 'underline',
+  },
+  registerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  backButton: {
+    width: 48,
+    height: 48,
+    justifyContent: 'center',
+  },
+  registerHeader: {
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 20,
   },
 });
