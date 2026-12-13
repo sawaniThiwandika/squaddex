@@ -4,10 +4,12 @@ import { persistReducer } from 'redux-persist';
 
 import authReducer from '@/features/auth/authSlice';
 import { authApi } from '@/features/auth/authApi';
+import { teamsApi } from '@/features/teams/teamsApi';
 
 export const rootReducer = combineReducers({
   auth: authReducer,
   [authApi.reducerPath]: authApi.reducer,
+  [teamsApi.reducerPath]: teamsApi.reducer,
 });
 
 export const persistWhitelist = ['auth', 'favourites', 'cache', 'settings'] as const;

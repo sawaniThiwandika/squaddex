@@ -11,6 +11,7 @@ import {
 
 import { persistedRootReducer } from './rootReducer';
 import { authApi } from '@/features/auth/authApi';
+import { teamsApi } from '@/features/teams/teamsApi';
 
 export const store = configureStore({
   reducer: persistedRootReducer,
@@ -19,7 +20,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }).concat(authApi.middleware),
+    }).concat(authApi.middleware, teamsApi.middleware),
 });
 
 export const persistor = persistStore(store);
