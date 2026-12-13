@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAppSelector } from '@/app/hooks';
 import { selectUser } from '@/features/auth/authSlice';
@@ -11,6 +11,7 @@ import { useGetTeamsByLeagueQuery } from '@/features/teams/teamsApi';
 import type { Team } from '@/features/teams/types';
 import { Icon } from '@/shared/components/Icon';
 import { Screen } from '@/shared/components/Screen';
+import { TextField } from '@/shared/components/TextField';
 import { EmptyView } from '@/shared/components/EmptyView';
 import { ErrorView } from '@/shared/components/ErrorView';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
@@ -24,8 +25,19 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   const user = useAppSelector(selectUser);
   const firstName = user?.firstName ?? '';
   const [selectedLeague, setSelectedLeague] = useState<League>(LEAGUES[0]);
-  const { data: teams, isLoading, isError, refetch } =
+  const [searchQuery, setSearchQuery] = useState('');
+  const { data: teams, isLoading, isFetching, isError, refetch } =
     useGetTeamsByLeagueQuery(selectedLeague.apiName);
+  const filteredTeams = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return teams ?? [];
+
+    return (teams ?? []).filter(
+      (team) =>
+        team.name.toLowerCase().includes(query) ||
+        team.stadium.toLowerCase().includes(query),
+    );
+  }, [teams, searchQuery]);
 
   return (
     <Screen>
@@ -59,6 +71,16 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
             <Icon name="user" size={24} color={palette.muted} />
           )}
         </View>
+      </View>
+
+      <View style={[styles.searchContainer, { paddingHorizontal: spacing.lg }]}>
+        <TextField
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Search teams..."
+          leftIcon="search"
+          returnKeyType="search"
+        />
       </View>
 
       <View style={[styles.leagueStrip, { height: 72 }]}>
@@ -114,10 +136,20 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
             void refetch();
           }}
         />
-      ) : teams && teams.length > 0 ? (
+      ) : filteredTeams.length > 0 ? (
         <FlatList
           style={styles.teamFlatList}
-          data={teams}
+          data={filteredTeams}
+          refreshControl={
+            <RefreshControl
+              refreshing={isFetching}
+              onRefresh={() => {
+                void refetch();
+              }}
+              tintColor={palette.accent}
+              colors={[palette.accent]}
+            />
+          }
           keyExtractor={(team) => team.id}
           numColumns={2}
           columnWrapperStyle={styles.cardRow}
@@ -127,7 +159,7 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
                 Explore teams
               </Text>
               <Text style={[typography.caption, { color: palette.muted }]}>
-                {teams.length} clubs
+                {filteredTeams.length} clubs
               </Text>
             </View>
           }
@@ -151,7 +183,11 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
         <EmptyView
           icon="search"
           title="No teams found"
-          subtitle="Try another league."
+          subtitle={
+            searchQuery.trim()
+              ? 'No teams match your search.'
+              : 'Try another league.'
+          }
         />
       )}
     </Screen>
@@ -205,6 +241,9 @@ const styles = StyleSheet.create({
   leagueList: {
     marginTop: 8,
     alignItems: 'center',
+  },
+  searchContainer: {
+    marginTop: 12,
   },
   leagueStrip: {
     flexShrink: 0,
