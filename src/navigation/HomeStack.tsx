@@ -202,10 +202,11 @@ function TeamDetailsScreen({
 }: HomeStackScreenProps<'TeamDetails'>) {
   const { palette, typography, radius, spacing } = useTheme();
   const { teamId } = route.params;
-  const { data: team } = useGetTeamByIdQuery(teamId);
+  const { data: team, isLoading, isError, refetch } =
+    useGetTeamByIdQuery(teamId);
 
   return (
-    <Screen scroll>
+    <Screen scroll={!isLoading && !isError && team !== null}>
       <View style={[styles.detailsBanner, { backgroundColor: palette.surface }]}>
         {team?.banner ? (
           <Image
@@ -238,7 +239,18 @@ function TeamDetailsScreen({
         </Pressable>
       </View>
 
-      {team ? (
+      {isLoading ? (
+        <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
+          <LoadingSkeleton count={2} />
+        </View>
+      ) : isError ? (
+        <ErrorView
+          message="Could not load team details."
+          onRetry={() => {
+            void refetch();
+          }}
+        />
+      ) : team ? (
         <View style={styles.teamIdentity}>
           {team.badge ? (
             <Image
@@ -358,7 +370,13 @@ function TeamDetailsScreen({
             </View>
           ) : null}
         </View>
-      ) : null}
+      ) : (
+        <EmptyView
+          icon="search"
+          title="Team not found"
+          subtitle="This team could not be found."
+        />
+      )}
     </Screen>
   );
 }
