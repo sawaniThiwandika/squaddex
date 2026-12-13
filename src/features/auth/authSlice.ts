@@ -1,4 +1,7 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+
+import { authApi } from './authApi';
+import { deleteToken } from './secureToken';
 
 export type AuthUser = { id: number;
   firstName: string;
@@ -36,6 +39,15 @@ const authSlice = createSlice({
 });
 
 export const { setUser, clearSession, setStatus } = authSlice.actions;
+
+export const logout = createAsyncThunk<void, void>(
+  'auth/logout',
+  async (_, { dispatch }) => {
+    await deleteToken();
+    dispatch(clearSession());
+    dispatch(authApi.util.resetApiState());
+  },
+);
 
 type AuthRootState = {
   auth: AuthState;
