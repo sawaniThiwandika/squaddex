@@ -92,7 +92,7 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
             Hi, {firstName}
           </Text>
           <Text style={[typography.body, { color: palette.muted }]}>
-            Let's collect more!
+            {"Let's collect more!"}
           </Text>
         </View>
 

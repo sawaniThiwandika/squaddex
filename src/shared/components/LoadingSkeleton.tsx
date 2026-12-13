@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '../theme';
@@ -9,7 +9,7 @@ export type LoadingSkeletonProps = {
 
 export function LoadingSkeleton({ count }: LoadingSkeletonProps) {
   const { palette, spacing, radius } = useTheme();
-  const opacity = useRef(new Animated.Value(0.35)).current;
+  const [opacity] = useState(() => new Animated.Value(0.35));
 
   useEffect(() => {
     const pulse = Animated.loop(

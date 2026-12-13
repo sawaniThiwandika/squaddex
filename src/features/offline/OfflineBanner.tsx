@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, StyleSheet, Text } from 'react-native';
 
 import { Icon } from '@/shared/components/Icon';
 import { useTheme } from '@/shared/theme';
@@ -10,8 +10,8 @@ export type OfflineBannerProps = {
 
 export function OfflineBanner({ isOffline }: OfflineBannerProps) {
   const { palette, typography, spacing, radius } = useTheme();
-  const translateY = useRef(new Animated.Value(-12)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [translateY] = useState(() => new Animated.Value(-12));
+  const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.parallel([
