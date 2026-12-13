@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
@@ -22,6 +22,7 @@ import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { useTheme } from '@/shared/theme';
 import { OfflineBanner } from '@/features/offline/OfflineBanner';
 import { useNetworkStatus } from '@/features/offline/useNetworkStatus';
+import { saveLeagueCache } from '@/features/offline/cacheSlice';
 import type { HomeStackParamList, HomeStackScreenProps } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -29,12 +30,23 @@ const Stack = createNativeStackNavigator<HomeStackParamList>();
 function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   const { palette, typography, spacing, radius } = useTheme();
   const { isOffline } = useNetworkStatus();
+  const dispatch = useAppDispatch();
   const user = useAppSelector(selectUser);
   const firstName = user?.firstName ?? '';
   const [selectedLeague, setSelectedLeague] = useState<League>(LEAGUES[0]);
   const [searchQuery, setSearchQuery] = useState('');
   const { data: teams, isLoading, isFetching, isError, refetch } =
     useGetTeamsByLeagueQuery(selectedLeague.apiName);
+  useEffect(() => {
+    if (teams) {
+      dispatch(
+        saveLeagueCache({
+          league: selectedLeague.apiName,
+          teams,
+        }),
+      );
+    }
+  }, [dispatch, selectedLeague.apiName, teams]);
   const filteredTeams = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return teams ?? [];
