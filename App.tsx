@@ -5,7 +5,10 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
 import { useTheme } from '@/shared/theme';
+import { store } from '@/app/store';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -22,17 +25,26 @@ export default function App() {
 
   if (!fontsLoaded) {
     return (
-      <View style={[styles.container, { backgroundColor: palette.background }]}>
-        <ActivityIndicator color={palette.accent} size="large" />
-      </View>
+      <Provider store={store}>
+        <SafeAreaProvider>
+          <View style={[styles.container, { backgroundColor: palette.background }]}>
+            <ActivityIndicator color={palette.accent} size="large" />
+            <StatusBar style="auto" />
+          </View>
+        </SafeAreaProvider>
+      </Provider>
     );
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.background }]}>
-      <Text style={[typography.body, { color: palette.text }]}>hello</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <View style={[styles.container, { backgroundColor: palette.background }]}>
+          <Text style={[typography.body, { color: palette.text }]}>hello</Text>
+          <StatusBar style="auto" />
+        </View>
+      </SafeAreaProvider>
+    </Provider>
   );
 }
 
