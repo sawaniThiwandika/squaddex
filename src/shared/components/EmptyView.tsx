@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme';
 import { Button } from './Button';
@@ -10,6 +10,7 @@ export type EmptyViewProps = {
   subtitle: string;
   actionLabel?: string;
   onAction?: () => void;
+  containerStyle?: StyleProp<ViewStyle>;
 };
 
 export function EmptyView({
@@ -18,11 +19,18 @@ export function EmptyView({
   subtitle,
   actionLabel,
   onAction,
+  containerStyle,
 }: EmptyViewProps) {
   const { palette, spacing, typography } = useTheme();
 
   return (
-    <View style={[styles.container, { padding: spacing.xl, gap: spacing.md }]}>
+    <View
+      style={[
+        styles.container,
+        { padding: spacing.xl, gap: spacing.md },
+        containerStyle,
+      ]}
+    >
       <Icon name={icon} size={48} color={palette.accent} />
       <Text style={[typography.title, styles.text, { color: palette.text }]}>
         {title}

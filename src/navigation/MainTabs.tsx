@@ -52,9 +52,21 @@ function SquadScreen({ navigation }: MainTabScreenProps<'Squad'>) {
 
       {teams.length === 0 ? (
         <EmptyView
-          icon="users"
-          title="No favourites yet"
-          subtitle="Add teams to build your squad."
+          icon="heart"
+          title="No cards yet"
+          subtitle="Tap the heart on any team to collect it."
+          actionLabel="Browse teams"
+          onAction={() =>
+            navigation.navigate('Home', { screen: 'TeamList', params: undefined })
+          }
+          containerStyle={[
+            styles.emptyCard,
+            {
+              borderColor: palette.border,
+              borderRadius: radius.lg,
+              backgroundColor: palette.surface,
+            },
+          ]}
         />
       ) : (
         <FlatList
@@ -215,5 +227,13 @@ const styles = StyleSheet.create({
   },
   teamInfo: {
     flex: 1,
+  },
+  emptyCard: {
+    flex: 0,
+    minHeight: 260,
+    marginHorizontal: 16,
+    marginTop: 24,
+    borderWidth: 1,
+    borderStyle: 'dashed',
   },
 });
