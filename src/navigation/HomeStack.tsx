@@ -22,7 +22,9 @@ import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { useTheme } from '@/shared/theme';
 import { OfflineBanner } from '@/features/offline/OfflineBanner';
 import { useNetworkStatus } from '@/features/offline/useNetworkStatus';
-import { saveLeagueCache } from '@/features/offline/cacheSlice';
+import { saveLeagueCache, selectLeagueCache } from '@/features/offline/cacheSlice';
+import { pickTeams } from '@/features/offline/pickTeams';
+import { formatTime } from '@/shared/utils/formatTime';
 import type { HomeStackParamList, HomeStackScreenProps } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -37,6 +39,8 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   const [searchQuery, setSearchQuery] = useState('');
   const { data: teams, isLoading, isFetching, isError, refetch } =
     useGetTeamsByLeagueQuery(selectedLeague.apiName);
+  const cachedEntry = useAppSelector(selectLeagueCache(selectedLeague.apiName));
+  const selectedTeams = pickTeams(teams, cachedEntry);
   useEffect(() => {
     if (teams) {
       dispatch(
@@ -49,14 +53,14 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   }, [dispatch, selectedLeague.apiName, teams]);
   const filteredTeams = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return teams ?? [];
+    if (!query) return selectedTeams.teams;
 
-    return (teams ?? []).filter(
+    return selectedTeams.teams.filter(
       (team) =>
         team.name.toLowerCase().includes(query) ||
         team.stadium.toLowerCase().includes(query),
     );
-  }, [teams, searchQuery]);
+  }, [selectedTeams, searchQuery]);
 
   return (
     <Screen>
@@ -146,11 +150,43 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
         </ScrollView>
       </View>
 
-      {isLoading ? (
+      {selectedTeams.isFromCache && selectedTeams.savedAt ? (
+        <View
+          style={[
+            styles.cacheStatus,
+            {
+              marginHorizontal: spacing.lg,
+              marginTop: spacing.sm,
+              borderRadius: radius.md,
+              backgroundColor: palette.surface,
+            },
+          ]}
+        >
+          <Text style={[typography.caption, { color: palette.muted }]}>
+            Last updated {formatTime(selectedTeams.savedAt)}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Refresh teams"
+            disabled={isOffline}
+            onPress={() => {
+              void refetch();
+            }}
+            style={({ pressed }) => [
+              styles.refreshButton,
+              { opacity: isOffline ? 0.45 : pressed ? 0.7 : 1 },
+            ]}
+          >
+            <Icon name="refresh-cw" size={18} color={palette.accent} />
+          </Pressable>
+        </View>
+      ) : null}
+
+      {isLoading && !selectedTeams.isFromCache ? (
         <View style={styles.stateContainer}>
           <LoadingSkeleton count={4} />
         </View>
-      ) : isError ? (
+      ) : isError && !selectedTeams.isFromCache && !(teams && teams.length > 0) ? (
         <ErrorView
           message="Check your connection and try again."
           onRetry={() => {
@@ -518,6 +554,19 @@ const styles = StyleSheet.create({
   },
   teamFlatList: {
     flex: 1,
+  },
+  cacheStatus: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: 12,
+  },
+  refreshButton: {
+    width: 48,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   leagueChip: {
     minHeight: 52,
