@@ -1,4 +1,3 @@
-import { expect, jest, test } from '@jest/globals';
 import { configureStore } from '@reduxjs/toolkit';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Provider } from 'react-redux';

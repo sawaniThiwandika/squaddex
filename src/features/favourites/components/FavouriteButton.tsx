@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
@@ -16,7 +16,7 @@ export function FavouriteButton({ team, size = 24 }: FavouriteButtonProps) {
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(selectIsFavourite(team.id));
   const { palette, radius } = useTheme();
-  const [scale] = useState(() => new Animated.Value(1));
+  const scale = useRef(new Animated.Value(1)).current;
 
   const animatePress = () => {
     Animated.sequence([
