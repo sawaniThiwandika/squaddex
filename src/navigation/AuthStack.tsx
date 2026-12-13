@@ -32,7 +32,7 @@ import type { AuthStackParamList, AuthStackScreenProps } from './types';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
-function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
+export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   const { palette, typography, spacing } = useTheme();
   const dispatch = useAppDispatch();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
