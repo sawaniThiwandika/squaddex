@@ -114,7 +114,7 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
             void refetch();
           }}
         />
-      ) : teams?.length ? (
+      ) : teams && teams.length > 0 ? (
         <FlatList
           style={styles.teamFlatList}
           data={teams}
