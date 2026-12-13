@@ -7,11 +7,13 @@ import { authApi } from '@/features/auth/authApi';
 import { teamsApi } from '@/features/teams/teamsApi';
 import favouritesReducer from '@/features/favourites/favouritesSlice';
 import cacheReducer from '@/features/offline/cacheSlice';
+import settingsReducer from '@/features/settings/themeSlice';
 
 export const rootReducer = combineReducers({
   auth: authReducer,
   favourites: favouritesReducer,
   cache: cacheReducer,
+  settings: settingsReducer,
   [authApi.reducerPath]: authApi.reducer,
   [teamsApi.reducerPath]: teamsApi.reducer,
 });
