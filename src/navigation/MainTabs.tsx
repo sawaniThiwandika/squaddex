@@ -1,6 +1,15 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useAppSelector } from '@/app/hooks';
+import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
+import {
+  selectFavouriteCount,
+  selectFavouriteList,
+} from '@/features/favourites/favouritesSlice';
+import type { Team } from '@/features/teams/types';
+import { EmptyView } from '@/shared/components/EmptyView';
 import { Icon } from '@/shared/components/Icon';
 import { Screen } from '@/shared/components/Screen';
 import { useTheme } from '@/shared/theme';
@@ -9,14 +18,106 @@ import type { MainTabParamList, MainTabScreenProps } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-function SquadScreen({}: MainTabScreenProps<'Squad'>) {
-  const { palette, typography } = useTheme();
+function SquadScreen({ navigation }: MainTabScreenProps<'Squad'>) {
+  const { palette, typography, spacing, radius } = useTheme();
+  const teams = useAppSelector(selectFavouriteList);
+  const count = useAppSelector(selectFavouriteCount);
 
   return (
     <Screen>
-      <View style={styles.placeholder}>
-        <Text style={[typography.title, { color: palette.text }]}>Squad</Text>
+      <View
+        style={[
+          styles.header,
+          { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+        ]}
+      >
+        <Text style={[typography.display, { color: palette.text }]}>
+          Your Squad
+        </Text>
+        <View
+          style={[
+            styles.countPill,
+            {
+              borderRadius: radius.pill,
+              backgroundColor: palette.accent,
+              paddingHorizontal: spacing.sm,
+            },
+          ]}
+        >
+          <Text style={[typography.button, { color: '#0B1220' }]}>
+            {count}
+          </Text>
+        </View>
       </View>
+
+      {teams.length === 0 ? (
+        <EmptyView
+          icon="users"
+          title="No favourites yet"
+          subtitle="Add teams to build your squad."
+        />
+      ) : (
+        <FlatList
+          data={teams}
+          keyExtractor={(team) => team.id}
+          contentContainerStyle={[
+            styles.list,
+            { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+          ]}
+          renderItem={({ item, index }: { item: Team; index: number }) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={item.name}
+              onPress={() =>
+                navigation.navigate('Home', {
+                  screen: 'TeamDetails',
+                  params: { teamId: item.id },
+                })
+              }
+              style={({ pressed }) => [
+                styles.row,
+                {
+                  borderRadius: radius.lg,
+                  backgroundColor: palette.surface,
+                  borderColor: palette.border,
+                  opacity: pressed ? 0.82 : 1,
+                },
+              ]}
+            >
+              {item.badge ? (
+                <Image
+                  source={{ uri: item.badge }}
+                  style={styles.crest}
+                  contentFit="contain"
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.crest,
+                    { backgroundColor: palette.background, borderRadius: radius.md },
+                  ]}
+                />
+              )}
+
+              <View style={styles.teamInfo}>
+                <Text numberOfLines={1} style={[typography.subtitle, { color: palette.text }]}>
+                  {item.name}
+                </Text>
+                {item.stadium ? (
+                  <Text numberOfLines={1} style={[typography.caption, { color: palette.muted }]}>
+                    {item.stadium}
+                  </Text>
+                ) : null}
+              </View>
+
+              <Text style={[typography.subtitle, { color: palette.accent }]}>
+                #{String(index + 1).padStart(3, '0')}
+              </Text>
+              <FavouriteButton team={item} size={20} />
+            </Pressable>
+          )}
+        />
+      )}
     </Screen>
   );
 }
@@ -84,5 +185,35 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 16,
+  },
+  countPill: {
+    minWidth: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  list: {
+    gap: 12,
+  },
+  row: {
+    minHeight: 76,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    gap: 12,
+  },
+  crest: {
+    width: 48,
+    height: 48,
+  },
+  teamInfo: {
+    flex: 1,
   },
 });
