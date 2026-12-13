@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -8,6 +9,7 @@ import { selectUser } from '@/features/auth/authSlice';
 import { LEAGUES, type League } from '@/features/teams/constants';
 import { TeamCard } from '@/features/teams/components/TeamCard';
 import { useGetTeamsByLeagueQuery } from '@/features/teams/teamsApi';
+import { useGetTeamByIdQuery } from '@/features/teams/teamsApi';
 import type { Team } from '@/features/teams/types';
 import { Icon } from '@/shared/components/Icon';
 import { Screen } from '@/shared/components/Screen';
@@ -200,15 +202,25 @@ function TeamDetailsScreen({
 }: HomeStackScreenProps<'TeamDetails'>) {
   const { palette, typography, radius } = useTheme();
   const { teamId } = route.params;
+  const { data: team } = useGetTeamByIdQuery(teamId);
 
   return (
     <Screen>
-      <View
-        style={[
-          styles.detailsBanner,
-          { backgroundColor: palette.surface },
-        ]}
-      >
+      <View style={[styles.detailsBanner, { backgroundColor: palette.surface }]}>
+        {team?.banner ? (
+          <Image
+            source={{ uri: team.banner }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
+        ) : null}
+
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(11,18,32,0.15)', 'rgba(11,18,32,0.92)']}
+          style={StyleSheet.absoluteFill}
+        />
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Go back"
@@ -224,17 +236,31 @@ function TeamDetailsScreen({
         >
           <Icon name="arrow-left" size={24} color={palette.text} />
         </Pressable>
-
-        <Text
-          style={[
-            typography.title,
-            styles.teamId,
-            { color: palette.text },
-          ]}
-        >
-          Team ID: {teamId}
-        </Text>
       </View>
+
+      {team ? (
+        <View style={styles.teamIdentity}>
+          {team.badge ? (
+            <Image
+              source={{ uri: team.badge }}
+              style={styles.detailsCrest}
+              contentFit="contain"
+              transition={150}
+            />
+          ) : (
+            <View
+              style={[
+                styles.detailsCrest,
+                { borderRadius: radius.pill, backgroundColor: palette.surface },
+              ]}
+            />
+          )}
+
+          <Text style={[typography.display, styles.teamName, { color: palette.text }]}>
+            {team.name}
+          </Text>
+        </View>
+      ) : null}
     </Screen>
   );
 }
@@ -268,8 +294,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  teamId: {
+  teamIdentity: {
+    alignItems: 'center',
+    marginTop: -48,
+  },
+  detailsCrest: {
+    width: 96,
+    height: 96,
+  },
+  teamName: {
     textAlign: 'center',
+    marginTop: 8,
+    paddingHorizontal: 16,
   },
   header: {
     flexDirection: 'row',
