@@ -10,7 +10,11 @@ import { LEAGUES, type League } from '@/features/teams/constants';
 import { TeamCard } from '@/features/teams/components/TeamCard';
 import { useGetTeamsByLeagueQuery } from '@/features/teams/teamsApi';
 import { useGetTeamByIdQuery } from '@/features/teams/teamsApi';
-import { selectIsFavourite, toggleFavourite } from '@/features/favourites/favouritesSlice';
+import {
+  selectFavouriteById,
+  selectIsFavourite,
+  toggleFavourite,
+} from '@/features/favourites/favouritesSlice';
 import { Button } from '@/shared/components/Button';
 import type { Team } from '@/features/teams/types';
 import { Icon } from '@/shared/components/Icon';
@@ -22,7 +26,11 @@ import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { useTheme } from '@/shared/theme';
 import { OfflineBanner } from '@/features/offline/OfflineBanner';
 import { useNetworkStatus } from '@/features/offline/useNetworkStatus';
-import { saveLeagueCache, selectLeagueCache } from '@/features/offline/cacheSlice';
+import {
+  saveLeagueCache,
+  selectAllLeagueCaches,
+  selectLeagueCache,
+} from '@/features/offline/cacheSlice';
 import { pickTeams } from '@/features/offline/pickTeams';
 import { formatTime } from '@/shared/utils/formatTime';
 import type { HomeStackParamList, HomeStackScreenProps } from './types';
@@ -261,14 +269,23 @@ function TeamDetailsScreen({
   const { teamId } = route.params;
   const { data: team, isLoading, isError, refetch } =
     useGetTeamByIdQuery(teamId);
+  const favouriteSnapshot = useAppSelector(selectFavouriteById(teamId));
+  const leagueCaches = useAppSelector(selectAllLeagueCaches);
+  const cachedSnapshot =
+    Object.values(leagueCaches)
+      .flatMap((entry) => entry.teams)
+      .find((cachedTeam) => cachedTeam.id === teamId) ?? null;
+  const resolvedTeam = team ?? favouriteSnapshot ?? cachedSnapshot;
   const isFavourite = useAppSelector(selectIsFavourite(teamId));
 
   return (
-    <Screen scroll={!isLoading && !isError && team !== null}>
+    <Screen
+      scroll={!isLoading && !isError && resolvedTeam !== null}
+    >
       <View style={[styles.detailsBanner, { backgroundColor: palette.surface }]}>
-        {team?.banner ? (
+        {resolvedTeam?.banner ? (
           <Image
-            source={{ uri: team.banner }}
+            source={{ uri: resolvedTeam.banner }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
           />
@@ -299,22 +316,22 @@ function TeamDetailsScreen({
 
       <OfflineBanner isOffline={isOffline} />
 
-      {isLoading ? (
+      {isLoading && !resolvedTeam ? (
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
           <LoadingSkeleton count={2} />
         </View>
-      ) : isError ? (
+      ) : isError && !resolvedTeam ? (
         <ErrorView
           message="Could not load team details."
           onRetry={() => {
             void refetch();
           }}
         />
-      ) : team ? (
+      ) : resolvedTeam ? (
         <View style={styles.teamIdentity}>
-          {team.badge ? (
+          {resolvedTeam.badge ? (
             <Image
-              source={{ uri: team.badge }}
+              source={{ uri: resolvedTeam.badge }}
               style={styles.detailsCrest}
               contentFit="contain"
               transition={150}
@@ -329,7 +346,7 @@ function TeamDetailsScreen({
           )}
 
           <Text style={[typography.display, styles.teamName, { color: palette.text }]}>
-            {team.name}
+            {resolvedTeam.name}
           </Text>
 
           <View
@@ -338,7 +355,7 @@ function TeamDetailsScreen({
               { paddingHorizontal: spacing.lg, gap: spacing.sm },
             ]}
           >
-            {team.foundedYear !== null ? (
+            {resolvedTeam.foundedYear !== null ? (
               <View
                 style={[
                   styles.infoChip,
@@ -357,12 +374,12 @@ function TeamDetailsScreen({
                   numberOfLines={1}
                   style={[typography.button, { color: palette.text }]}
                 >
-                  {team.foundedYear}
+                  {resolvedTeam.foundedYear}
                 </Text>
               </View>
             ) : null}
 
-            {team.country ? (
+            {resolvedTeam.country ? (
               <View
                 style={[
                   styles.infoChip,
@@ -381,12 +398,12 @@ function TeamDetailsScreen({
                   numberOfLines={1}
                   style={[typography.button, styles.infoValue, { color: palette.text }]}
                 >
-                  {team.country}
+                  {resolvedTeam.country}
                 </Text>
               </View>
             ) : null}
 
-            {team.stadium ? (
+            {resolvedTeam.stadium ? (
               <View
                 style={[
                   styles.infoChip,
@@ -405,13 +422,13 @@ function TeamDetailsScreen({
                   numberOfLines={1}
                   style={[typography.button, styles.infoValue, { color: palette.text }]}
                 >
-                  {team.stadium}
+                  {resolvedTeam.stadium}
                 </Text>
               </View>
             ) : null}
           </View>
 
-          {team.description ? (
+          {resolvedTeam.description ? (
             <View
               style={[
                 styles.description,
@@ -425,7 +442,7 @@ function TeamDetailsScreen({
                   { color: palette.text },
                 ]}
               >
-                {team.description}
+                {resolvedTeam.description}
               </Text>
             </View>
           ) : null}
@@ -438,7 +455,7 @@ function TeamDetailsScreen({
           >
             <Button
               label={isFavourite ? 'In your Squad' : 'Add to Squad'}
-              onPress={() => dispatch(toggleFavourite(team))}
+              onPress={() => dispatch(toggleFavourite(resolvedTeam))}
               variant={isFavourite ? 'outline' : 'primary'}
               iconName={isFavourite ? 'check' : 'heart'}
               iconPosition="left"

@@ -41,4 +41,7 @@ export const selectLeagueCache =
   (league: string) => (state: CacheRootState) =>
     state.cache.byLeague[league] ?? null;
 
+export const selectAllLeagueCaches = (state: CacheRootState) =>
+  state.cache.byLeague;
+
 export default cacheSlice.reducer;
