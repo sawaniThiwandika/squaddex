@@ -200,12 +200,12 @@ function TeamDetailsScreen({
   route,
   navigation,
 }: HomeStackScreenProps<'TeamDetails'>) {
-  const { palette, typography, radius } = useTheme();
+  const { palette, typography, radius, spacing } = useTheme();
   const { teamId } = route.params;
   const { data: team } = useGetTeamByIdQuery(teamId);
 
   return (
-    <Screen>
+    <Screen scroll>
       <View style={[styles.detailsBanner, { backgroundColor: palette.surface }]}>
         {team?.banner ? (
           <Image
@@ -259,6 +259,104 @@ function TeamDetailsScreen({
           <Text style={[typography.display, styles.teamName, { color: palette.text }]}>
             {team.name}
           </Text>
+
+          <View
+            style={[
+              styles.infoChipRow,
+              { paddingHorizontal: spacing.lg, gap: spacing.sm },
+            ]}
+          >
+            {team.foundedYear !== null ? (
+              <View
+                style={[
+                  styles.infoChip,
+                  {
+                    backgroundColor: palette.surface,
+                    borderRadius: radius.md,
+                    borderColor: palette.border,
+                  },
+                ]}
+              >
+                <Icon name="calendar" size={18} color={palette.accent} />
+                <Text style={[typography.caption, { color: palette.muted }]}>
+                  Founded
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[typography.button, { color: palette.text }]}
+                >
+                  {team.foundedYear}
+                </Text>
+              </View>
+            ) : null}
+
+            {team.country ? (
+              <View
+                style={[
+                  styles.infoChip,
+                  {
+                    backgroundColor: palette.surface,
+                    borderRadius: radius.md,
+                    borderColor: palette.border,
+                  },
+                ]}
+              >
+                <Icon name="globe" size={18} color={palette.accent} />
+                <Text style={[typography.caption, { color: palette.muted }]}>
+                  Country
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[typography.button, styles.infoValue, { color: palette.text }]}
+                >
+                  {team.country}
+                </Text>
+              </View>
+            ) : null}
+
+            {team.stadium ? (
+              <View
+                style={[
+                  styles.infoChip,
+                  {
+                    backgroundColor: palette.surface,
+                    borderRadius: radius.md,
+                    borderColor: palette.border,
+                  },
+                ]}
+              >
+                <Icon name="map-pin" size={18} color={palette.accent} />
+                <Text style={[typography.caption, { color: palette.muted }]}>
+                  Stadium
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[typography.button, styles.infoValue, { color: palette.text }]}
+                >
+                  {team.stadium}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          {team.description ? (
+            <View
+              style={[
+                styles.description,
+                { paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
+              ]}
+            >
+              <Text
+                style={[
+                  typography.body,
+                  styles.descriptionText,
+                  { color: palette.text },
+                ]}
+              >
+                {team.description}
+              </Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
     </Screen>
@@ -306,6 +404,30 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 8,
     paddingHorizontal: 16,
+  },
+  infoChipRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    marginTop: 16,
+  },
+  infoChip: {
+    flex: 1,
+    minHeight: 82,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingHorizontal: 6,
+  },
+  infoValue: {
+    maxWidth: '100%',
+  },
+  description: {
+    width: '100%',
+  },
+  descriptionText: {
+    lineHeight: 26,
   },
   header: {
     flexDirection: 'row',
