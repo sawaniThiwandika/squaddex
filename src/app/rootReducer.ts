@@ -5,9 +5,11 @@ import { persistReducer } from 'redux-persist';
 import authReducer from '@/features/auth/authSlice';
 import { authApi } from '@/features/auth/authApi';
 import { teamsApi } from '@/features/teams/teamsApi';
+import favouritesReducer from '@/features/favourites/favouritesSlice';
 
 export const rootReducer = combineReducers({
   auth: authReducer,
+  favourites: favouritesReducer,
   [authApi.reducerPath]: authApi.reducer,
   [teamsApi.reducerPath]: teamsApi.reducer,
 });
