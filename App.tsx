@@ -8,9 +8,11 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
+import { useSelector } from 'react-redux';
 import { useTheme } from '@/shared/theme';
 import { persistor, store } from '@/app/store';
 import { RootNavigator } from '@/navigation/RootNavigator';
+import { selectThemeMode } from '@/features/settings/themeSlice';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -19,36 +21,35 @@ export default function App() {
     Inter_400Regular,
     Inter_600SemiBold,
   });
-  const { palette } = useTheme();
 
   if (fontError) {
     throw fontError;
   }
 
-  if (!fontsLoaded) {
-    return (
-      <Provider store={store}>
-        <PersistGate persistor={persistor} loading={null}>
-          <SafeAreaProvider>
-            <View style={[styles.container, { backgroundColor: palette.background }]}>
-              <ActivityIndicator color={palette.accent} size="large" />
-              <StatusBar style="auto" />
-            </View>
-          </SafeAreaProvider>
-        </PersistGate>
-      </Provider>
-    );
-  }
-
   return (
     <Provider store={store}>
       <PersistGate persistor={persistor} loading={null}>
-        <SafeAreaProvider>
-          <RootNavigator />
-          <StatusBar style="auto" />
-        </SafeAreaProvider>
+        <AppContent fontsLoaded={fontsLoaded} />
       </PersistGate>
     </Provider>
+  );
+}
+
+function AppContent({ fontsLoaded }: { fontsLoaded: boolean }) {
+  const { palette } = useTheme();
+  const mode = useSelector(selectThemeMode);
+
+  return (
+    <SafeAreaProvider>
+      {fontsLoaded ? (
+        <RootNavigator />
+      ) : (
+        <View style={[styles.container, { backgroundColor: palette.background }]}>
+          <ActivityIndicator color={palette.accent} size="large" />
+        </View>
+      )}
+      <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
+    </SafeAreaProvider>
   );
 }
 

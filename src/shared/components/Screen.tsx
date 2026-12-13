@@ -4,14 +4,15 @@ import type { PropsWithChildren } from 'react';
 import {
   ScrollView,
   StyleSheet,
-  useColorScheme,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 
 import { useTheme } from '../theme';
+import { selectThemeMode } from '@/features/settings/themeSlice';
 
 export type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
@@ -26,7 +27,7 @@ export function Screen({
   contentContainerStyle,
 }: ScreenProps) {
   const { palette } = useTheme();
-  const colorScheme = useColorScheme();
+  const mode = useSelector(selectThemeMode);
 
   const content = scroll ? (
     <ScrollView
@@ -42,7 +43,7 @@ export function Screen({
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: palette.background }, style]}>
-      <StatusBar style={colorScheme === 'light' ? 'dark' : 'light'} />
+      <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
 
       <LinearGradient
         pointerEvents="none"

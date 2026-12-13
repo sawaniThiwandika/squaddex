@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-nativ
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { logout, selectFullName, selectUser } from '@/features/auth/authSlice';
+import { selectThemeMode, setMode } from '@/features/settings/themeSlice';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import {
   selectFavouriteCount,
@@ -147,6 +148,7 @@ function ProfileScreen({}: MainTabScreenProps<'Profile'>) {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectUser);
   const fullName = useAppSelector(selectFullName);
+  const themeMode = useAppSelector(selectThemeMode);
 
   return (
     <Screen>
@@ -205,8 +207,10 @@ function ProfileScreen({}: MainTabScreenProps<'Profile'>) {
             <Text style={[typography.body, { color: palette.text }]}>Dark mode</Text>
           </View>
           <Switch
-            value
-            disabled
+            value={themeMode === 'dark'}
+            onValueChange={(value) => {
+              dispatch(setMode(value ? 'dark' : 'light'));
+            }}
             trackColor={{ false: palette.border, true: palette.accent }}
             thumbColor="#FFFFFF"
           />
