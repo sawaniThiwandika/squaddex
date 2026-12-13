@@ -2,7 +2,11 @@ import { combineReducers } from '@reduxjs/toolkit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { persistReducer } from 'redux-persist';
 
-export const rootReducer = combineReducers({});
+import authReducer from '@/features/auth/authSlice';
+
+export const rootReducer = combineReducers({
+  auth: authReducer,
+});
 
 export const persistWhitelist = ['auth', 'favourites', 'cache', 'settings'] as const;
 
