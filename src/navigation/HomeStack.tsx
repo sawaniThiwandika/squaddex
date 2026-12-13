@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
@@ -40,6 +40,7 @@ const Stack = createNativeStackNavigator<HomeStackParamList>();
 function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   const { palette, typography, spacing, radius } = useTheme();
   const { isOffline } = useNetworkStatus();
+  const previousOffline = useRef(isOffline);
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectUser);
   const firstName = user?.firstName ?? '';
@@ -59,6 +60,12 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
       );
     }
   }, [dispatch, selectedLeague.apiName, teams]);
+  useEffect(() => {
+    if (previousOffline.current && !isOffline) {
+      void refetch();
+    }
+    previousOffline.current = isOffline;
+  }, [isOffline, refetch]);
   const filteredTeams = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return selectedTeams.teams;
@@ -265,10 +272,17 @@ function TeamDetailsScreen({
 }: HomeStackScreenProps<'TeamDetails'>) {
   const { palette, typography, radius, spacing } = useTheme();
   const { isOffline } = useNetworkStatus();
+  const previousOffline = useRef(isOffline);
   const dispatch = useAppDispatch();
   const { teamId } = route.params;
   const { data: team, isLoading, isError, refetch } =
     useGetTeamByIdQuery(teamId);
+  useEffect(() => {
+    if (previousOffline.current && !isOffline) {
+      void refetch();
+    }
+    previousOffline.current = isOffline;
+  }, [isOffline, refetch]);
   const favouriteSnapshot = useAppSelector(selectFavouriteById(teamId));
   const leagueCaches = useAppSelector(selectAllLeagueCaches);
   const cachedSnapshot =
