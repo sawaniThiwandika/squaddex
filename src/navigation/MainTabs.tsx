@@ -13,6 +13,8 @@ import { EmptyView } from '@/shared/components/EmptyView';
 import { Icon } from '@/shared/components/Icon';
 import { Screen } from '@/shared/components/Screen';
 import { useTheme } from '@/shared/theme';
+import { OfflineBanner } from '@/features/offline/OfflineBanner';
+import { useNetworkStatus } from '@/features/offline/useNetworkStatus';
 import { HomeStack } from './HomeStack';
 import type { MainTabParamList, MainTabScreenProps } from './types';
 
@@ -20,6 +22,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function SquadScreen({ navigation }: MainTabScreenProps<'Squad'>) {
   const { palette, typography, spacing, radius } = useTheme();
+  const { isOffline } = useNetworkStatus();
   const teams = useAppSelector(selectFavouriteList);
   const count = useAppSelector(selectFavouriteCount);
 
@@ -49,6 +52,8 @@ function SquadScreen({ navigation }: MainTabScreenProps<'Squad'>) {
           </Text>
         </View>
       </View>
+
+      <OfflineBanner isOffline={isOffline} />
 
       {teams.length === 0 ? (
         <EmptyView

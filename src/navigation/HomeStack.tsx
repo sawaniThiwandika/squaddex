@@ -20,12 +20,15 @@ import { EmptyView } from '@/shared/components/EmptyView';
 import { ErrorView } from '@/shared/components/ErrorView';
 import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { useTheme } from '@/shared/theme';
+import { OfflineBanner } from '@/features/offline/OfflineBanner';
+import { useNetworkStatus } from '@/features/offline/useNetworkStatus';
 import type { HomeStackParamList, HomeStackScreenProps } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   const { palette, typography, spacing, radius } = useTheme();
+  const { isOffline } = useNetworkStatus();
   const user = useAppSelector(selectUser);
   const firstName = user?.firstName ?? '';
   const [selectedLeague, setSelectedLeague] = useState<League>(LEAGUES[0]);
@@ -76,6 +79,8 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
           )}
         </View>
       </View>
+
+      <OfflineBanner isOffline={isOffline} />
 
       <View style={[styles.searchContainer, { paddingHorizontal: spacing.lg }]}>
         <TextField
@@ -203,6 +208,7 @@ function TeamDetailsScreen({
   navigation,
 }: HomeStackScreenProps<'TeamDetails'>) {
   const { palette, typography, radius, spacing } = useTheme();
+  const { isOffline } = useNetworkStatus();
   const dispatch = useAppDispatch();
   const { teamId } = route.params;
   const { data: team, isLoading, isError, refetch } =
@@ -242,6 +248,8 @@ function TeamDetailsScreen({
           <Icon name="arrow-left" size={24} color={palette.text} />
         </Pressable>
       </View>
+
+      <OfflineBanner isOffline={isOffline} />
 
       {isLoading ? (
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
