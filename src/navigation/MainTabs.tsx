@@ -106,6 +106,8 @@ function SquadScreen({ navigation }: MainTabScreenProps<'Squad'>) {
                   source={{ uri: item.badge }}
                   style={styles.crest}
                   contentFit="contain"
+                  cachePolicy="disk"
+                  placeholder={palette.border}
                 />
               ) : (
                 <View

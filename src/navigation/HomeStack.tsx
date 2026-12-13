@@ -103,6 +103,8 @@ function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
               source={{ uri: user.image }}
               style={styles.avatar}
               contentFit="cover"
+              cachePolicy="disk"
+              placeholder={palette.border}
               transition={150}
             />
           ) : (
@@ -302,6 +304,8 @@ function TeamDetailsScreen({
             source={{ uri: resolvedTeam.banner }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
+            cachePolicy="disk"
+            placeholder={palette.border}
           />
         ) : null}
 
@@ -348,6 +352,8 @@ function TeamDetailsScreen({
               source={{ uri: resolvedTeam.badge }}
               style={styles.detailsCrest}
               contentFit="contain"
+              cachePolicy="disk"
+              placeholder={palette.border}
               transition={150}
             />
           ) : (

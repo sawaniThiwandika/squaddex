@@ -42,6 +42,8 @@ export function TeamCard({
           source={{ uri: team.banner }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
+          cachePolicy="disk"
+          placeholder={palette.border}
         />
       ) : (
         <View
@@ -72,6 +74,8 @@ export function TeamCard({
             source={{ uri: team.badge }}
             style={styles.crest}
             contentFit="contain"
+            cachePolicy="disk"
+            placeholder={palette.border}
             transition={150}
           />
         ) : (
