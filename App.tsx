@@ -7,8 +7,9 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
 import { useTheme } from '@/shared/theme';
-import { store } from '@/app/store';
+import { persistor, store } from '@/app/store';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -26,24 +27,28 @@ export default function App() {
   if (!fontsLoaded) {
     return (
       <Provider store={store}>
-        <SafeAreaProvider>
-          <View style={[styles.container, { backgroundColor: palette.background }]}>
-            <ActivityIndicator color={palette.accent} size="large" />
-            <StatusBar style="auto" />
-          </View>
-        </SafeAreaProvider>
+        <PersistGate persistor={persistor} loading={null}>
+          <SafeAreaProvider>
+            <View style={[styles.container, { backgroundColor: palette.background }]}>
+              <ActivityIndicator color={palette.accent} size="large" />
+              <StatusBar style="auto" />
+            </View>
+          </SafeAreaProvider>
+        </PersistGate>
       </Provider>
     );
   }
 
   return (
     <Provider store={store}>
-      <SafeAreaProvider>
-        <View style={[styles.container, { backgroundColor: palette.background }]}>
-          <Text style={[typography.body, { color: palette.text }]}>hello</Text>
-          <StatusBar style="auto" />
-        </View>
-      </SafeAreaProvider>
+      <PersistGate persistor={persistor} loading={null}>
+        <SafeAreaProvider>
+          <View style={[styles.container, { backgroundColor: palette.background }]}>
+            <Text style={[typography.body, { color: palette.text }]}>hello</Text>
+            <StatusBar style="auto" />
+          </View>
+        </SafeAreaProvider>
+      </PersistGate>
     </Provider>
   );
 }
