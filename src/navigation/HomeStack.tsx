@@ -4,12 +4,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { useAppSelector } from '@/app/hooks';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { selectUser } from '@/features/auth/authSlice';
 import { LEAGUES, type League } from '@/features/teams/constants';
 import { TeamCard } from '@/features/teams/components/TeamCard';
 import { useGetTeamsByLeagueQuery } from '@/features/teams/teamsApi';
 import { useGetTeamByIdQuery } from '@/features/teams/teamsApi';
+import { selectIsFavourite, toggleFavourite } from '@/features/favourites/favouritesSlice';
+import { Button } from '@/shared/components/Button';
 import type { Team } from '@/features/teams/types';
 import { Icon } from '@/shared/components/Icon';
 import { Screen } from '@/shared/components/Screen';
@@ -201,9 +203,11 @@ function TeamDetailsScreen({
   navigation,
 }: HomeStackScreenProps<'TeamDetails'>) {
   const { palette, typography, radius, spacing } = useTheme();
+  const dispatch = useAppDispatch();
   const { teamId } = route.params;
   const { data: team, isLoading, isError, refetch } =
     useGetTeamByIdQuery(teamId);
+  const isFavourite = useAppSelector(selectIsFavourite(teamId));
 
   return (
     <Screen scroll={!isLoading && !isError && team !== null}>
@@ -369,6 +373,21 @@ function TeamDetailsScreen({
               </Text>
             </View>
           ) : null}
+
+          <View
+            style={[
+              styles.detailsAction,
+              { paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
+            ]}
+          >
+            <Button
+              label={isFavourite ? 'In your Squad' : 'Add to Squad'}
+              onPress={() => dispatch(toggleFavourite(team))}
+              variant={isFavourite ? 'outline' : 'primary'}
+              iconName={isFavourite ? 'check' : 'heart'}
+              iconPosition="left"
+            />
+          </View>
         </View>
       ) : (
         <EmptyView
@@ -422,6 +441,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 8,
     paddingHorizontal: 16,
+  },
+  detailsAction: {
+    width: '100%',
   },
   infoChipRow: {
     width: '100%',

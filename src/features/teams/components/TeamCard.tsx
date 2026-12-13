@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { shadows } from '@/shared/theme';
+import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import type { Team } from '../types';
 
 export type TeamCardProps = {
@@ -18,7 +19,6 @@ export function TeamCard({
   team,
   cardNumber,
   onPress,
-  favouriteSlot,
 }: TeamCardProps) {
   const { palette, typography, spacing, radius } = useTheme();
 
@@ -63,7 +63,7 @@ export function TeamCard({
         <Text style={[typography.subtitle, { color: '#FFFFFF' }]}>
           #{String(cardNumber).padStart(3, '0')}
         </Text>
-        {favouriteSlot ? <View>{favouriteSlot}</View> : null}
+        <FavouriteButton team={team} size={20} />
       </View>
 
       <View style={styles.crestContainer}>
