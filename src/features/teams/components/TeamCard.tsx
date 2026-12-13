@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
+import { shadows } from '@/shared/theme';
 import type { Team } from '../types';
 
 export type TeamCardProps = {
@@ -31,6 +32,7 @@ export function TeamCard({
         {
           borderRadius: radius.lg,
           backgroundColor: palette.surface,
+          ...shadows.card,
           opacity: pressed ? 0.9 : 1,
         },
       ]}
@@ -78,12 +80,22 @@ export function TeamCard({
       </View>
 
       <View style={[styles.bottomRow, { padding: spacing.md }]}>
-        <Text
-          numberOfLines={1}
-          style={[typography.caption, styles.stadium, { color: '#FFFFFF' }]}
-        >
-          {team.stadium}
-        </Text>
+        <View style={styles.teamInfo}>
+          <Text
+            numberOfLines={1}
+            style={[typography.subtitle, { color: '#FFFFFF' }]}
+          >
+            {team.name}
+          </Text>
+          {team.stadium ? (
+            <Text
+              numberOfLines={1}
+              style={[typography.caption, { color: 'rgba(255,255,255,0.72)' }]}
+            >
+              {team.stadium}
+            </Text>
+          ) : null}
+        </View>
         {team.league ? (
           <View
             style={[
@@ -110,7 +122,7 @@ export function TeamCard({
 
 const styles = StyleSheet.create({
   card: {
-    height: 220,
+    height: 200,
     overflow: 'hidden',
   },
   topRow: {
@@ -145,6 +157,10 @@ const styles = StyleSheet.create({
   },
   stadium: {
     flexShrink: 1,
+  },
+  teamInfo: {
+    flex: 1,
+    minWidth: 0,
   },
   leaguePill: {
     minHeight: 28,

@@ -1,23 +1,31 @@
 import { Image } from 'expo-image';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAppSelector } from '@/app/hooks';
 import { selectUser } from '@/features/auth/authSlice';
 import { LEAGUES, type League } from '@/features/teams/constants';
+import { TeamCard } from '@/features/teams/components/TeamCard';
+import { useGetTeamsByLeagueQuery } from '@/features/teams/teamsApi';
+import type { Team } from '@/features/teams/types';
 import { Icon } from '@/shared/components/Icon';
 import { Screen } from '@/shared/components/Screen';
+import { EmptyView } from '@/shared/components/EmptyView';
+import { ErrorView } from '@/shared/components/ErrorView';
+import { LoadingSkeleton } from '@/shared/components/LoadingSkeleton';
 import { useTheme } from '@/shared/theme';
 import type { HomeStackParamList, HomeStackScreenProps } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
-function TeamListScreen({}: HomeStackScreenProps<'TeamList'>) {
+function TeamListScreen({ navigation }: HomeStackScreenProps<'TeamList'>) {
   const { palette, typography, spacing, radius } = useTheme();
   const user = useAppSelector(selectUser);
   const firstName = user?.firstName ?? '';
   const [selectedLeague, setSelectedLeague] = useState<League>(LEAGUES[0]);
+  const { data: teams, isLoading, isError, refetch } =
+    useGetTeamsByLeagueQuery(selectedLeague.apiName);
 
   return (
     <Screen>
@@ -53,44 +61,99 @@ function TeamListScreen({}: HomeStackScreenProps<'TeamList'>) {
         </View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.leagueList,
-          { paddingHorizontal: spacing.lg, gap: spacing.sm },
-        ]}
-      >
-        {LEAGUES.map((league) => {
-          const isSelected = selectedLeague.apiName === league.apiName;
-          const foreground = isSelected ? '#0B1220' : palette.text;
+      <View style={[styles.leagueStrip, { height: 72 }]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.leagueList,
+            { paddingHorizontal: spacing.lg, gap: spacing.sm },
+          ]}
+        >
+          {LEAGUES.map((league) => {
+            const isSelected = selectedLeague.apiName === league.apiName;
+            const foreground = isSelected ? '#0B1220' : palette.text;
 
-          return (
-            <Pressable
-              key={league.apiName}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              onPress={() => setSelectedLeague(league)}
-              style={({ pressed }) => [
-                styles.leagueChip,
-                {
-                  borderRadius: radius.md,
-                  backgroundColor: isSelected ? palette.accent : palette.surface,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
-            >
-              <Icon name={league.iconName} size={20} color={foreground} />
-              <Text
-                numberOfLines={1}
-                style={[typography.caption, styles.leagueLabel, { color: foreground }]}
+            return (
+              <Pressable
+                key={league.apiName}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => setSelectedLeague(league)}
+                style={({ pressed }) => [
+                  styles.leagueChip,
+                  {
+                    borderRadius: radius.lg,
+                    backgroundColor: isSelected ? palette.accent : palette.surface,
+                    borderColor: isSelected ? palette.accent : palette.border,
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
               >
-                {league.label}
+                <Icon name={league.iconName} size={18} color={foreground} />
+                <Text
+                  numberOfLines={1}
+                  style={[typography.caption, styles.leagueLabel, { color: foreground }]}
+                >
+                  {league.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      {isLoading ? (
+        <View style={styles.stateContainer}>
+          <LoadingSkeleton count={4} />
+        </View>
+      ) : isError ? (
+        <ErrorView
+          message="Check your connection and try again."
+          onRetry={() => {
+            void refetch();
+          }}
+        />
+      ) : teams?.length ? (
+        <FlatList
+          style={styles.teamFlatList}
+          data={teams}
+          keyExtractor={(team) => team.id}
+          numColumns={2}
+          columnWrapperStyle={styles.cardRow}
+          ListHeaderComponent={
+            <View style={styles.sectionHeader}>
+              <Text style={[typography.title, { color: palette.text }]}>
+                Explore teams
               </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+              <Text style={[typography.caption, { color: palette.muted }]}>
+                {teams.length} clubs
+              </Text>
+            </View>
+          }
+          contentContainerStyle={[
+            styles.teamList,
+            { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+          ]}
+          renderItem={({ item, index }: { item: Team; index: number }) => (
+            <View style={styles.cardCell}>
+              <TeamCard
+                team={item}
+                cardNumber={index + 1}
+                onPress={() =>
+                  navigation.navigate('TeamDetails', { teamId: item.id })
+                }
+              />
+            </View>
+          )}
+        />
+      ) : (
+        <EmptyView
+          icon="search"
+          title="No teams found"
+          subtitle="Try another league."
+        />
+      )}
     </Screen>
   );
 }
@@ -126,6 +189,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: 4,
   },
   greeting: {
     flex: 1,
@@ -139,17 +203,47 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   leagueList: {
-    marginTop: 16,
+    marginTop: 8,
+    alignItems: 'center',
+  },
+  leagueStrip: {
+    flexShrink: 0,
+  },
+  teamFlatList: {
+    flex: 1,
   },
   leagueChip: {
-    minHeight: 56,
-    minWidth: 96,
+    minHeight: 52,
+    minWidth: 108,
     paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
+    borderWidth: 1,
   },
   leagueLabel: {
     textAlign: 'center',
+  },
+  stateContainer: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  teamList: {
+    paddingTop: 16,
+  },
+  sectionHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  cardRow: {
+    justifyContent: 'space-between',
+  },
+  cardCell: {
+    width: '48%',
+    marginBottom: 12,
   },
 });

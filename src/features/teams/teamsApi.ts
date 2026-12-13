@@ -14,7 +14,7 @@ type TeamLookupResponse = {
 export const teamsApi = createApi({
   reducerPath: 'teamsApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'https://www.thesportsdb.com/api/v1/json/3/',
+    baseUrl: 'https://www.thesportsdb.com/api/v1/json/123/',
   }),
   keepUnusedDataFor: 300,
   endpoints: (builder) => ({
