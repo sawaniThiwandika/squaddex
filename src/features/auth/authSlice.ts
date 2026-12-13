@@ -1,13 +1,15 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type AuthUser = {
-  id: string;
-  name: string;
+export type AuthUser = { id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  image?: string;
 };
 
 export type AuthState = {
   user: AuthUser | null;
-  status: 'idle' | 'loading';
+  status: 'idle' | 'checking' | 'authenticated' | 'unauthenticated';
 };
 
 const initialState: AuthState = {
@@ -21,14 +23,30 @@ const authSlice = createSlice({
   reducers: {
     setUser(state, action: PayloadAction<AuthUser>) {
       state.user = action.payload;
-      state.status = 'idle';
+      state.status = 'authenticated';
     },
-    clearUser(state) {
+    clearSession(state) {
       state.user = null;
-      state.status = 'idle';
+      state.status = 'unauthenticated';
+    },
+    setStatus(state, action: PayloadAction<AuthState['status']>) {
+      state.status = action.payload;
     },
   },
 });
 
-export const { setUser, clearUser } = authSlice.actions;
+export const { setUser, clearSession, setStatus } = authSlice.actions;
+
+type AuthRootState = {
+  auth: AuthState;
+};
+
+export const selectUser = (state: AuthRootState) => state.auth.user;
+export const selectIsAuthenticated = (state: AuthRootState) =>
+  state.auth.status === 'authenticated' && state.auth.user !== null;
+export const selectFullName = (state: AuthRootState) => {
+  const user = state.auth.user;
+  return user ? `${user.firstName} ${user.lastName}`.trim() : '';
+};
+
 export default authSlice.reducer;
